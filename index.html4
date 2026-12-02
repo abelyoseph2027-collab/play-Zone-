@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PLAY ZONE 🏆 — Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #111827;
+    --card-2: #1a2438;
+    --neon: #00f5d4;
+    --pink: #ff2a85;
+    --gold: #ffd166;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1e1b4b, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px 14px 86px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+    background: rgba(17, 24, 39, 0.92);
+    border: 1px solid rgba(0, 245, 212, 0.25);
+    padding: 12px 15px; border-radius: 16px; margin-bottom: 12px;
+  }
+  .logo-box { display: flex; align-items: center; gap: 8px; }
+  .trophy { font-size: 1.5rem; filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.7)); }
+  .logo-txt {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.2rem;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, var(--gold), var(--neon), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: var(--card-2); border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(255, 209, 102, 0.35); }
+  .pill.live { color: var(--neon); border-color: rgba(0, 245, 212, 0.35); }
+
+  .hero-banner {
+    background: linear-gradient(120deg, rgba(255, 42, 133, 0.22), rgba(0, 245, 212, 0.16));
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .hero-banner h2 { margin: 0 0 4px; font-size: 1.05rem; }
+  .hero-banner p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .g-card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 15px; padding: 12px; text-align: left; color: var(--text); cursor: pointer;
+  }
+  .g-card.active { border-color: var(--neon); box-shadow: 0 0 14px rgba(0, 245, 212, 0.18); }
+  .g-tag { font-size: 0.7rem; color: var(--neon); font-weight: 800; }
+  .g-name { font-size: 0.98rem; font-weight: 800; margin: 3px 0; }
+  .g-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .box {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .btn {
+    background: var(--neon); color: #041014; border: none;
+    border-radius: 11px; padding: 10px 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn.pink { background: var(--pink); color: #fff; }
+  .btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
+
+  .lanes { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .lane {
+    height: 42px; border-radius: 10px; background: #1e293b;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+  }
+  .lane.safe { background: #0f362d; border: 1px dashed rgba(0,245,212,0.35); }
+  .ctrls { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+
+  .arena {
+    position: relative; height: 200px; border-radius: 14px;
+    background: linear-gradient(180deg, #0f172a, #1e1b4b);
+    border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+  }
+  .token { position: absolute; font-size: 1.75rem; cursor: pointer; }
+
+  .wheel-wrap { position: relative; width: 200px; height: 200px; margin: 10px auto; }
+  .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; z-index: 3; }
+  .wheel {
+    width: 100%; height: 100%; border-radius: 50%; border: 4px solid #fff;
+    background: conic-gradient(#ff2a85 0deg 60deg, #1e293b 60deg 120deg, #00f5d4 120deg 180deg, #1e293b 180deg 240deg, #ffd166 240deg 300deg, #1e293b 300deg 360deg);
+    transition: transform 3s cubic-bezier(0.17, 0.89, 0.24, 1);
+    display: grid; place-items: center;
+  }
+  .center-cap {
+    width: 50px; height: 50px; border-radius: 50%; background: var(--bg);
+    border: 2px solid var(--gold); display: grid; place-items: center; font-weight: 900; font-size: 0.75rem;
+  }
+
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .sub-tab {
+    flex: 1; padding: 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.12);
+    background: var(--card-2); color: var(--muted); font-weight: 800; cursor: pointer;
+  }
+  .sub-tab.active { background: var(--neon); color: #051114; }
+  .form { display: flex; flex-direction: column; gap: 10px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15); background: var(--card-2); color: var(--text);
+  }
+  .msg { margin-top: 10px; font-weight: 800; color: var(--gold); min-height: 22px; }
+  .info { background: var(--card-2); border-left: 4px solid var(--neon); padding: 11px; border-radius: 10px; color: var(--muted); font-size: 0.88rem; margin-bottom: 10px; }
+
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10, 15, 26, 0.97); border-top: 1px solid rgba(255,255,255,0.12);
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px; z-index: 50;
+  }
+  .nav button {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; padding: 6px 4px; border-radius: 10px;
+  }
+  .nav button.active { color: var(--neon); background: rgba(0, 245, 212, 0.1); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="logo-box">
+      <span class="trophy">🏆</span>
+      <span class="logo-txt">PLAY ZONE</span>
+    </div>
+    <div class="pills">
+      <span class="pill live" id="onlinePill">🟢 128 Online</span>
+      <span class="pill" id="clockPill">--:--</span>
+      <span class="pill gold">💰 <span id="balLbl">ቀሪ ሂሳብ</span>: <span id="bal">100</span> ETB</span>
+    </div>
+  </div>
+
+  <div class="hero-banner">
+    <div>
+      <h2 id="bannerTitle">🔥 ፈጣን ጨዋታዎች እና ሽልማቶች</h2>
+      <p id="bannerSub">5 ጨዋታዎችን ተጫወት፣ ነጥብ ስብስብ፣ ዋሌትህን ተጠቀም!</p>
+    </div>
+    <button class="btn" onclick="bonusClaim()" id="bonusBtn">🎁 +15 Bonus</button>
+  </div>
+
+  <section id="secGames">
+    <div class="grid">
+      <button class="g-card active" data-g="chicken" onclick="pickGame('chicken', this)">
+        <div class="g-tag">01 • ROAD</div>
+        <div class="g-name" id="g1n">🐔 Chicken Road</div>
+        <div class="g-sub" id="g1s">ዶሮዋን ደህንነቷን ጠብቀህ አሻግር</div>
+      </button>
+      <button class="g-card" data-g="classic" onclick="pickGame('classic', this)">
+        <div class="g-tag">02 • TAP</div>
+        <div class="g-name" id="g2n">⚡ Classic Tap</div>
+        <div class="g-sub" id="g2s">ኢላማውን በፍጥነት ንካ</div>
+      </button>
+      <button class="g-card" data-g="avatar" onclick="pickGame('avatar', this)">
+        <div class="g-tag">03 • DASH</div>
+        <div class="g-name" id="g3n">🦸 Avatar Dash</div>
+        <div class="g-sub" id="g3s">ኮከቡን (⭐) አግኝ</div>
+      </button>
+      <button class="g-card" data-g="spin" onclick="pickGame('spin', this)">
+        <div class="g-tag">04 • WHEEL</div>
+        <div class="g-name" id="g4n">🎡 Lucky Spin</div>
+        <div class="g-sub" id="g4s">ሽልማት ወይም «ድጋሚ ሞክር» ጣሪያ</div>
+      </button>
+      <button class="g-card" data-g="reflex" onclick="pickGame('reflex', this)">
+        <div class="g-tag">05 • REFLEX</div>
+        <div class="g-name" id="g5n">🌈 Neon Reflex</div>
+        <div class="g-sub" id="g5s">አረንጓዴ ሲሆን በፍጥነት ንካ</div>
+      </button>
+    </div>
+    <div class="box" id="stage"></div>
+  </section>
+
+  <section id="secWallet" class="box hidden">
+    <h3>💰 ዋሌት (Wallet)</h3>
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="tDep" onclick="wTab('dep')">💳 Deposit</button>
+      <button class="sub-tab" id="tWd" onclick="wTab('wd')">💸 Withdraw</button>
+    </div>
+    <div id="pDep" class="form">
+      <div class="info">በTelebirr ወይም CBE Birr ገንዘብ ካስገቡ በኋላ መጠኑን ያስገቡ።</div>
+      <select id="dMeth"><option>Telebirr</option><option>CBE Birr</option></select>
+      <input type="number" id="dAmt" placeholder="መጠን / Amount" min="10" />
+      <input type="text" id="dRef" placeholder="የማረጋገጫ ኮድ / Ref" />
+      <button class="btn" onclick="doDep()">Confirm Deposit</button>
+      <div class="msg" id="dMsg"></div>
+    </div>
+    <div id="pWd" class="form hidden">
+      <div class="info">ለማውጣት የሚፈልጉትን መጠን እና አካውንት ያስገቡ።</div>
+      <select id="wMeth"><option>Telebirr</option><option>CBE Birr</option></select>
+      <input type="number" id="wAmt" placeholder="መጠን / Amount" min="10" />
+      <input type="text" id="wAcc" placeholder="ስልክ ቁጥር / Account" />
+      <button class="btn pink" onclick="doWd()">Request Withdraw</button>
+      <div class="msg" id="wMsg"></div>
+    </div>
+  </section>
+
+  <section id="secMe" class="box hidden">
+    <h3>👤 እኔ እና ሴቲንጎች</h3>
+    <div class="info">
+      <strong>🌐 ቋንቋ (Language):</strong>
+      <select id="langSel" onchange="setLang(this.value)" style="margin-top:6px;">
+        <option value="am">አማርኛ</option>
+        <option value="om">Afaan Oromoo</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <div class="info">
+      <strong>🔊 ድምጽ (Sound):</strong>
+      <button class="btn ghost" id="sndBtn" onclick="toggleSnd()" style="margin-top:6px;">ON 🔊</button>
+    </div>
+  </section>
+
+  <section id="secUpdate" class="box hidden">
+    <h3>🛠️ ማሻሻያ</h3>
+    <div class="info"><strong>v3.0 — Play Zone Arena:</strong> የቀጥታ ሰዓት፣ የዋንጫ ምልክት (🏆)፣ ቦነስ በተን እና 5 ጨዋታዎች ተካተዋል።</div>
+  </section>
+</div>
+
+<nav class="nav">
+  <button class="active" id="nGames" onclick="navTo('games')"><span>🕹️</span><span id="lGames">ጨዋታ</span></button>
+  <button id="nWallet" onclick="navTo('wallet')"><span>💰</span><span id="lWallet">ዋሌት</span></button>
+  <button id="nMe" onclick="navTo('me')"><span>👤</span><span id="lMe">እኔ</span></button>
+  <button id="nUpdate" onclick="navTo('update')"><span>🛠️</span><span id="lUpdate">ማሻሻያ</span></button>
+</nav>
+
+<script>
+let bal = 100, lang = 'am', snd = true, timer = null, curG = 'chicken', bonusUsed = false;
+
+function tickClock() {
+  const d = new Date();
+  document.getElementById('clockPill').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+tickClock(); setInterval(tickClock, 1000);
+
+const TXT = {
+  am: { bal: 'ቀሪ ሂሳብ', g: 'ጨዋታ', w: 'ዋሌት', m: 'እኔ', u: 'ማሻሻያ', retry: '🚧 ጣሪያ ደርሰሃል — ድጋሚ ሞክር!' },
+  om: { bal: 'Haftee', g: 'Tapha', w: 'Waaleetii', m: 'Ana', u: 'Fooyya’iinsa', retry: '🚧 Daangaa geesseetta — Irra deebi’ii yaali!' },
+  en: { bal: 'Balance', g: 'Games', w: 'Wallet', m: 'Me', u: 'Updates', retry: '🚧 Ceiling reached — Try Again!' }
+};
+
+function beep(f=520, dur=0.1, type='sine') {
+  if (!snd) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type; osc.frequency.value = f;
+    g.gain.setValueAtTime(0.1, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+function addBal(d) {
+  bal = Math.max(0, bal + d);
+  document.getElementById('bal').textContent = bal;
+}
+
+function bonusClaim() {
+  if (bonusUsed) { beep(260, 0.12); return; }
+  bonusUsed = true;
+  addBal(15);
+  beep(840, 0.16, 'triangle');
+  document.getElementById('bonusBtn').textContent = '✅ Claimed';
+}
+
+function setLang(v) {
+  lang = v;
+  const t = TXT[v] || TXT.am;
+  document.getElementById('balLbl').textContent = t.bal;
+  document.getElementById('lGames').textContent = t.g;
+  document.getElementById('lWallet').textContent = t.w;
+  document.getElementById('lMe').textContent = t.m;
+  document.getElementById('lUpdate').textContent = t.u;
+}
+
+function toggleSnd() {
+  snd = !snd;
+  document.getElementById('sndBtn').textContent = snd ? 'ON 🔊' : 'OFF 🔇';
+  if (snd) beep(660, 0.1);
+}
+
+function clr() { if (timer) { clearInterval(timer); clearTimeout(timer); timer = null; } }
+
+function navTo(s) {
+  clr();
+  ['games','wallet','me','update'].forEach(k => {
+    const cap = k[0].toUpperCase() + k.slice(1);
+    document.getElementById('sec'+cap).classList.toggle('hidden', k !== s);
+    document.getElementById('n'+cap).classList.toggle('active', k === s);
+  });
+  if (s === 'games') pickGame(curG, document.querySelector(`.g-card[data-g="${curG}"]`));
+  beep(480, 0.07);
+}
+
+function wTab(t) {
+  document.getElementById('pDep').classList.toggle('hidden', t !== 'dep');
+  document.getElementById('pWd').classList.toggle('hidden', t !== 'wd');
+  document.getElementById('tDep').classList.toggle('active', t === 'dep');
+  document.getElementById('tWd').classList.toggle('active', t === 'wd');
+}
+
+function pickGame(g, el) {
+  clr(); curG = g;
+  document.querySelectorAll('.g-card').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (g === 'chicken') gChicken();
+  else if (g === 'classic') gClassic();
+  else if (g === 'avatar') gAvatar();
+  else if (g === 'spin') gSpin();
+  else gReflex();
+}
+
+function gChicken() {
+  let r = 3;
+  const st = document.getElementById('stage');
+  function draw() {
+    let h = '';
+    for (let i=0;i<=3;i++) {
+      const safe = i===0 || i===3;
+      h += `<div class="lane ${safe?'safe':''}"><span>${i===0?'🏁 (+40)':(i===3?'🌿':'🚗 🚕')}</span><span>${r===i?'🐔':''}</span></div>`;
+    }
+    st.innerHTML = `<h3>🐔 Chicken Road</h3><div class="lanes">${h}</div><div class="ctrls"><button class="btn" onclick="stepC(-1)">⬆️ Up</button><button class="btn ghost" onclick="stepC(1)">⬇️ Down</button></div><div class="msg" id="cMsg"></div>`;
+  }
+  window.stepC = (d) => {
+    r = Math.min(3, Math.max(0, r+d));
+    if ((r===1||r===2) && Math.random()<0.3) {
+      r=3; addBal(-10); beep(220,0.18,'sawtooth'); draw();
+      document.getElementById('cMsg').textContent = '💥 -10'; return;
+    }
+    beep(620,0.08); draw();
+    if (r===0) { addBal(40); beep(880,0.16,'triangle'); document.getElementById('cMsg').textContent = '🎉 +40'; r=3; }
+  };
+  draw();
+}
+
+function gClassic() {
+  const st = document.getElementById('stage');
+  st.innerHTML = `<h3>⚡ Classic Tap</h3><div class="arena" id="ar"></div><div class="msg" id="tMsg"></div>`;
+  const ar = document.getElementById('ar');
+  function sp() {
+    ar.innerHTML = '';
+    const el = document.createElement('div');
+    el.className = 'token'; el.textContent = '🎯';
+    el.style.left = (Math.random()*80)+'%'; el.style.top = (Math.random()*70)+'%';
+    el.onclick = () => { addBal(15); beep(760,0.1,'triangle'); document.getElementById('tMsg').textContent='🎯 +15'; sp(); };
+    ar.appendChild(el);
+  }
+  sp(); timer = setInterval(sp, 1350);
+}
+
+function gAvatar() {
+  let x=30,y=35,tx=70,ty=55;
+  const st = document.getElementById('stage');
+  function draw() {
+    st.innerHTML = `<h3>🦸 Avatar Dash</h3><div class="arena"><div class="token" style="left:${x}%;top:${y}%;">🦸</div><div class="token" style="left:${tx}%;top:${ty}%;">⭐</div></div><div class="ctrls"><button class="btn ghost" onclick="mv(-12,0)">⬅️</button><button class="btn ghost" onclick="mv(0,-15)">⬆️</button><button class="btn ghost" onclick="mv(0,15)">⬇️</button><button class="btn ghost" onclick="mv(12,0)">➡️</button></div><div class="msg" id="aMsg"></div>`;
+  }
+  window.mv = (dx,dy) => {
+    x=Math.min(84,Math.max(2,x+dx)); y=Math.min(72,Math.max(5,y+dy)); beep(500,0.06);
+    if (Math.abs(x-tx)<16 && Math.abs(y-ty)<20) {
+      addBal(20); tx=10+Math.random()*72; ty=10+Math.random()*62; beep(840,0.14,'triangle'); draw();
+      document.getElementById('aMsg').textContent='⭐ +20';
+    } else draw();
+  };
+  draw();
+}
+
+function gSpin() {
+  let deg=0, busy=false;
+  const st = document.getElementById('stage');
+  st.innerHTML = `<h3>🎡 Lucky Spin (Cost: 10)</h3><div class="wheel-wrap"><div class="pointer">▼</div><div class="wheel" id="wh"><div class="center-cap">SPIN</div></div></div><div class="ctrls"><button class="btn pink" id="sBtn" onclick="runS()">🎡 SPIN</button></div><div class="msg" id="sMsg"></div>`;
+  window.runS = () => {
+    if (busy || bal < 10) return;
+    busy = true; addBal(-10); document.getElementById('sBtn').disabled = true;
+    const hitRetry = Math.random() < 0.45;
+    const rew = hitRetry ? 0 : [25,50,100][Math.floor(Math.random()*3)];
+    deg += 1080 + (hitRetry ? 270 : 330);
+    document.getElementById('wh').style.transform = `rotate(${deg}deg)`;
+    timer = setTimeout(() => {
+      if (hitRetry) { beep(250,0.18,'sawtooth'); document.getElementById('sMsg').textContent = (TXT[lang]||TXT.am).retry; }
+      else { addBal(rew); beep(920,0.18,'triangle'); document.getElementById('sMsg').textContent = `🎉 +${rew}`; }
+      document.getElementById('sBtn').disabled = false; busy = false;
+    }, 3050);
+  };
+}
+
+function gReflex() {
+  let ok=false, t0=0;
+  const st = document.getElementById('stage');
+  st.innerHTML = `<h3>🌈 Neon Reflex</h3><div id="pd" onclick="tapP()" style="height:190px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.15rem;background:#2b193d;cursor:pointer;">⏳ ...</div><div class="msg" id="rMsg"></div>`;
+  timer = setTimeout(() => {
+    const pd = document.getElementById('pd'); if(!pd) return;
+    ok=true; t0=performance.now(); pd.style.background='#0d4f38'; pd.textContent='🟢 TAP!'; beep(700,0.1);
+  }, 1200 + Math.random()*1700);
+  window.tapP = () => {
+    if (!ok) { addBal(-5); beep(220,0.15,'sawtooth'); document.getElementById('rMsg').textContent='😅 -5'; return; }
+    const ms = Math.round(performance.now()-t0);
+    addBal(30); beep(900,0.15,'triangle'); document.getElementById('rMsg').textContent=`⚡ ${ms}ms (+30)`;
+    clr(); setTimeout(gReflex, 850);
+  };
+}
+
+function doDep() {
+  const a = parseInt(document.getElementById('dAmt').value,10);
+  if (!a || a<=0) return;
+  addBal(a); beep(780,0.14,'triangle');
+  document.getElementById('dMsg').textContent = `✅ +${a} ETB (${document.getElementById('dMeth').value})`;
+}
+function doWd() {
+  const a = parseInt(document.getElementById('wAmt').value,10);
+  if (!a || a<=0 || a>bal) { document.getElementById('wMsg').textContent='⚠️ በቂ ሂሳብ የለም'; return; }
+  addBal(-a); beep(600,0.14);
+  document.getElementById('wMsg').textContent = `✅ -${a} ETB (${document.getElementById('wMeth').value})`;
+}
+
+setLang('am');
+gChicken();
+</script>
+</body>
+</html>
